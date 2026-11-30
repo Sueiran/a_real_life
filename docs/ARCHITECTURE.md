@@ -1,6 +1,109 @@
 # 技术架构文档（ARCHITECTURE）
 
-版本：v1.0 规划稿 ｜ 日期：2026-11-19 ｜ 配套：PRODUCT.md / SIMULATION.md
+版本：v2.0 当前架构 ｜ 日期：2026-11-30 ｜ 配套：PRODUCT.md / SIMULATION.md
+
+## 当前 Wealth × Warmth 架构（v2，2026-11-30）
+
+### 1. 技术栈与入口
+
+- React 19 + TypeScript strict + Vite，单页视图状态机，无路由库。
+- ECharts 绘制财富曲线与平行路径；Zustand 管理模拟与 UI 状态；Vitest 运行纯函数测试。
+- 样式由 `src/styles/index.css` 的暖色 design tokens 与响应式规则管理；Motion 仍供旧模块使用，当前 WW 视图切换不依赖等待式动画。
+- `src/App.tsx` 只挂载 `wealthWarmth*` store、driver 与视图。旧 Wealth Life 代码保留，不进入当前入口。
+
+### 2. 分层与目录
+
+```
+views/wealthWarmth/      开局、模拟、事件、结局、图鉴、账本、平行宇宙
+store/wealthWarmth*      zustand 模拟状态与 UI 状态
+playback/wealthWarmth*   rAF 播放、自动重播、Worker 平行路径
+lib/wealthWarmth*        #ww= 分享编解码/校验、localStorage
+simulation/wealthWarmth* 纯 TS 类型、配置、引擎、结局、指纹
+events/wealthWarmth/     纯 TS 声明式事件数据
+```
+
+硬性依赖规则与 `AGENTS.md` 一致：`simulation/` 与 `events/` 禁止 React、Zustand、ECharts、Motion、DOM、`Math.random`、`Date.now`、`new Date()`。唯一例外是 store 开局时用 `crypto.randomUUID()` 生成种子。
+
+### 3. 核心类型与模块 API
+
+类型集中在 `src/simulation/wealthWarmthTypes.ts`：
+
+- `WWInputs`：固定 18–60 岁、起始年份、初始财富/温度/成长与 ¥3,000,000 目标。
+- `WWConfig`：基础收益、收益抖动、随机事件概率/最小间隔、初始支出、小富阈值。
+- `WWCondition`：教育、在读、就业、住房、城市、伴侣、孩子、关系状态、term 与财富门槛。
+- `WWEffect`：现金、财富乘数、收支设置/增加/乘数、温度、成长、flag、term、计划事件与未来回响。
+- `WWTerm`：长期或限期收支，含 `fromAge` / `untilAge`；到期自动移除。
+- `WWEchoSpec` / `WWPendingEcho` / `WWResolvedEcho`：延迟回响的声明、待结算与已结算状态。
+- `WWState`：年龄、财富、温度、成长、人生字段、history、log、choices、pending、terms、scheduled、echoes、freeAt、status、ending。
+- `WWChoiceLogEntry`：`eventIndex + age + eventId + choiceId`，支持同一年多个事件。
+- `WWReplayData`：`v=1`、`rulesVersion='wealth-warmth-1'`、完整来源、结局与 32 位十六进制指纹。
+
+引擎 API 位于 `src/simulation/wealthWarmthEngine.ts`：
+
+```ts
+createWWInputs(startYear?: number): WWInputs
+createInitialWWState(inputs, seed, config?): WWState
+stepWWYear(state): WWState
+chooseWW(state, choiceId, expected?): WWState
+wwEventChoices(state, event): WWChoice[]
+wwAnnualIncome(state): number
+wwAnnualExpenses(state): number
+wwChoiceLog(state): WWChoiceLogEntry[]
+replayWW(source, config?): WWState
+rebuildWWTo(inputs, seed, choices, nextYearIndex, config?, expectPending): WWState
+```
+
+`replayWW` 必须消费完整选择日志并继续推进到 60 岁；不能因日志耗尽而提前停止。`rebuildWWTo` 用于存档恢复与回到指定抉择，严格校验游标、待决状态和选择日志。
+
+### 4. 年度步进与随机子流
+
+`stepWWYear` 顺序：
+
+1. 年龄 +1，日历年 = `startYear + (age - 18)`。
+2. 移除 `untilAge < age` 的限期 term。
+3. 用 `market:${age}` 子流计算 `0.04 + (rng() - 0.5) * 0.12` 收益率。
+4. `wealth = wealth * (1 + r) + annualIncome - annualExpenses`。
+5. 结算到期未来回响，使用 `echo:${echo.id}` 子流。
+6. 首次达到 ¥3,000,000 时记录 `freeAt`，不终止。
+7. 追加年度 history。
+8. 打开固定/计划/随机事件；随机触发使用 `event:${age}:trigger` 与 `event:${age}:pick`。
+9. 到 60 岁且无待决事件时解析结局并结束。
+
+事件选择先应用选项 effects，再应用事件级 effect；同一年可继续打开下一个计划事件。
+
+### 5. 分享、存档与重播
+
+- `src/lib/wealthWarmthShare.ts` 使用 `#ww=` + UTF-8 JSON + base64url。
+- 解码校验固定初始参数、年份、种子长度、选择顺序、已知事件/选项、结局范围与指纹格式。
+- `validateCompleteWWReplayData` 实际调用 `replayWW`，对比完整 outcome 与 fingerprint；失败返回中性错误。
+- `src/lib/wealthWarmthStorage.ts` 使用独立 key：
+  - `wealth-warmth:run`
+  - `wealth-warmth:last-inputs`
+  - `wealth-warmth-endings-v3`
+- UI 偏好使用 `wealth-warmth:layout` 与 `wealth-warmth:background`。
+- 自动重播按 `eventIndex + eventId` 匹配原选择，不按年份；观看模式不写自己的存档。
+
+### 6. 播放与平行宇宙
+
+- `wealthWarmthDriver.ts` 使用 rAF 累加器，默认 1100ms/年，支持 1×/2×/4×；`syncWWDriver` / `stopWWDriver` 幂等。
+- `wealthWarmthParallelCalculation.ts` 固定 300 条路径，种子为 `${seed}::parallel::${index}`；每个事件选择当时可用选项的第一项。
+- 结果含完整路径历史、结局计数、60 岁财富 P10/P50/P90、自由达成数和自由年龄中位数。
+- `wealthWarmthParallel.worker.ts` 在 Web Worker 中计算；`wealthWarmthParallel.ts` 负责按需启动、缓存、取消、重试与订阅。
+- 该模型是可解释的策略基线，不是投资建议或现实人生预测。
+
+### 7. 测试与验收
+
+- `wealth-warmth-engine.test.ts`：初始状态、收支期限、回响、确定性、重放、游标、11 结局、事件数据红线与随机源约束。
+- `wealth-warmth-share-storage.test.ts`：分享往返、伪造结局/指纹、改选失败、非法输入、存档与图鉴。
+- `wealth-warmth-parallel.test.ts`：300 路径确定性、完整性与统计一致性。
+- `scripts/verify-wealth-warmth.ts`：完整首选项人生、重放深相等、指纹与 300 路径统计。
+- 浏览器必须走查开局 → 事件 → 播放 → 结局 → 分享/重播 → 375px；当前已完成 Chrome 结构走查，Safari/真机未完成。
+
+---
+
+## 附：旧 Wealth Life v1 历史架构（2026-11-19）
+
+以下内容保留用于旧模块与历史证据，不再是当前主产品的数据结构或模块 API；冲突时以上文 v2 架构和 `wealthWarmth*` 实现为准。
 
 ## 1. 技术栈与选型理由
 
