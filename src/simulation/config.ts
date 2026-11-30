@@ -1,4 +1,5 @@
 import type { InvestmentStrategy, SimConfig } from './types';
+import type { WWConfig } from './wealthWarmthTypes';
 
 export const DEFAULT_CONFIG: SimConfig = {
   inflation: 0.025,
@@ -20,3 +21,19 @@ export const INVESTMENT_STRATEGIES: readonly InvestmentStrategy[] = [
 
 export const MONTE_CARLO_DEFAULT_PATHS = 300;
 export const MONTE_CARLO_MAX_PATHS = 10000;
+
+export const WW_START_AGE = 18 as const;
+export const WW_END_AGE = 60 as const;
+export const WW_GOAL = 3_000_000;
+export const WW_INITIAL_WEALTH = 30_000;
+export const WW_INITIAL_WARMTH = 60;
+export const WW_INITIAL_GROWTH = 30;
+
+export const WW_DEFAULT_CONFIG: WWConfig = {
+  baseReturn: 0.04,
+  returnJitter: 0.12,
+  randomEventChance: 0.2,
+  randomEventMinGap: 3,
+  initialExpenses: 12_000,
+  smallWealthThreshold: 800_000,
+};

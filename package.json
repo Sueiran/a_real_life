@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "verify": "tsx scripts/verify-simulation.ts",
-    "verify:mc": "tsx scripts/verify-montecarlo.ts"
+    "verify:mc": "tsx scripts/verify-montecarlo.ts",
+    "verify:ww": "tsx scripts/verify-wealth-warmth.ts"
   },
   "dependencies": {
     "echarts": "^6.1.0",
