@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="此生何解 — 人生没有标准答案，选择会有回响。在财富、关系与自我成长之间，探索属于你的人生。">
+<title>此生何解 · 人生没有标准答案，选择会有回响。</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2714%27 fill=%27%23a8762a%27/%3E%3Ctext x=%2716%27 y=%2722%27 font-size=%2716%27 text-anchor=%27middle%27 fill=%27%23fbf6ea%27 font-family=%27Georgia%27%3E%C2%A5%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<style>html,body{margin:0;padding:0;background:#f3ecdf;height:100%;}</style>
+</head>
+<body>
+<div id="wl-root" data-layout="modal">
+<div id="wl-bgwrap" aria-hidden="true">
+  <div id="wl-bg"></div>
+  <div class="ambient-scene">
+    <div class="sun-halo"></div>
+    <div class="mist mist-near"></div><div class="mist mist-far"></div>
+    <svg class="distant-birds" viewBox="0 0 180 70" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+      <path d="M12 28 Q22 19 32 28 Q42 19 52 28"/>
+      <path d="M70 43 Q78 36 86 43 Q94 36 102 43"/>
+      <path d="M112 16 Q119 10 126 16 Q133 10 140 16"/>
+    </svg>
+    <span class="light-mote" style="--x:9%;--delay:-2s;--duration:13s"></span>
+    <span class="light-mote" style="--x:24%;--delay:-8s;--duration:17s"></span>
+    <span class="light-mote" style="--x:43%;--delay:-5s;--duration:15s"></span>
+    <span class="light-mote" style="--x:65%;--delay:-11s;--duration:19s"></span>
+    <span class="light-mote" style="--x:81%;--delay:-4s;--duration:14s"></span>
+    <span class="light-mote" style="--x:94%;--delay:-9s;--duration:18s"></span>
+  </div>
+</div>
+<header>
+  <div class="brand">此生何解<span class="brand-zh">人生没有标准答案，选择会有回响。</span></div>
+  <div class="tools">
+    <label class="bgctl">背景浓度 <input type="range" id="bgRange" min="0" max="100" value="60" aria-label="背景图浓度"></label>
+    <button class="tbtn on" id="layoutBtn" title="切换决策布局">布局 · 弹窗</button>
+    <button class="tbtn" id="speedBtn" title="切换时间速度 1× / 2× / 4×">1×</button>
+    <button class="tbtn" id="pauseBtn" title="暂停 / 继续时间">暂停</button>
+    <span id="saveStatus" role="status">自动保存进度</span>
+    <button class="tbtn" id="resetBtn" title="回到开局，重新选择">重开</button>
+  </div>
+</header>
+<div id="wl-dock" role="status">
+  <span class="dtext" id="dockText"></span>
+  <span class="dwealth num" id="dockWealth"></span>
+  <button id="dockBtn">展开抉择</button>
+</div>
+<main>
+  <section id="setup" class="center">
+    <div class="eyebrow">随机际遇 · 条件分支 · 十一种人生结局</div>
+    <h1 style="margin-top:14px">此生，<br><em>何解？</em></h1>
+    <p>人生没有标准答案，选择会有回响。</p>
+    <form id="setupForm" onsubmit="return false" class="setup-fields">
+      <label>起始年龄<input id="inputAge" type="number" min="18" max="80" value="18"></label>
+      <label>初始资产（元）<input id="inputAssets" type="number" min="0" value="30000"></label>
+      <label>年税后收入（元）<input id="inputIncome" type="number" min="0" value="0"></label>
+      <label>年生活支出（元）<input id="inputExpenses" type="number" min="1" value="12000"></label>
+      <label>财富目标<select id="inputGoalMode"><option value="auto">动态年支出 × 25</option><option value="manual">自定义，随通胀增长</option></select></label>
+      <label id="manualGoalField" hidden>目标金额（开局购买力）<input id="inputGoal" type="number" min="1" value="3000000"></label>
+    </form>
+
+    <p id="setupError" role="status"></p>
+    <button class="ghost" id="resumeBtn" hidden>恢复上次进度</button>
+    <button class="cta" id="startBtn">开启这一生</button>
+
+    <details class="import-panel"><summary>观看分享</summary><label for="importCode">重播码或链接</label><textarea id="importCode" rows="3" placeholder="粘贴 WW1. 开头的重播码"></textarea><button class="ghost" id="importBtn">观看分享</button></details>
+    <div class="collection-head"><span id="collectionCount">结局图鉴 0 / 11</span></div>
+    <div id="collection" class="collection" aria-label="结局图鉴"></div>
+  </section>
+
+  <section id="play" class="grid" hidden>
+    <div class="card" id="leftCard">
+      <div class="eyebrow num" id="yearLine">2026 · 18 岁</div>
+      <div class="runmeta"><span id="seedLine"></span><span><span id="eventCount"></span><span id="echoCount"></span></span></div>
+      <div class="hero num" id="hero" aria-live="polite">¥30,000</div>
+      <div class="fundline num" id="fundLine">可用资金 ¥30,000 · 负债 ¥0 · 净资产</div>
+      <div class="sub num" id="deltaLine">本年 +¥0</div>
+      <div class="meters">
+        <div class="meter"><label><span>财富自由进度</span><b class="num" id="goalPct">0%</b></label><div class="bar gold"><i id="goalBar" style="width:0%"></i></div></div>
+        <div class="meter"><label><span>关系温度</span><b class="num" id="warmVal">60</b></label><div class="bar warm"><i id="warmBar" style="width:60%"></i></div></div>
+        <div class="meter"><label><span>自我成长</span><b class="num" id="growthVal">30</b></label><div class="bar growth"><i id="growthBar" style="width:30%"></i></div></div>
+      </div>
+      <div class="chartwrap">
+        <svg id="chart" viewBox="0 0 600 240" preserveAspectRatio="none" aria-label="财富曲线">
+          <g stroke="var(--line)" stroke-width="1" opacity=".55">
+            <line x1="0" x2="600" y1="60" y2="60" vector-effect="non-scaling-stroke"/>
+            <line x1="0" x2="600" y1="120" y2="120" vector-effect="non-scaling-stroke"/>
+            <line x1="0" x2="600" y1="180" y2="180" vector-effect="non-scaling-stroke"/>
+          </g>
+          <line id="goalLine" x1="0" x2="600" stroke="var(--muted)" stroke-dasharray="5 6" stroke-width="1.4" vector-effect="non-scaling-stroke"/>
+          <path id="area" fill="var(--gold)" opacity="0.13"/>
+          <path id="line" fill="none" stroke="var(--gold)" stroke-width="2.4" vector-effect="non-scaling-stroke"/>
+          <circle id="dot" r="4" fill="var(--gold2)" stroke="var(--bg)" stroke-width="2"/>
+        </svg>
+        <div class="xaxis num"><span>18 岁</span><span>28</span><span>39</span><span>49</span><span>60</span></div>
+        <div class="legend"><span><i></i>你的财富</span><span class="g"><i></i><span id="goalLegend">动态自由目标</span></span></div>
+      </div>
+    </div>
+    <div class="card panel" id="rightPanel">
+      <div class="stagebox" id="stage" aria-label="人生小剧场">
+        <div id="stageArt"></div>
+        <div id="burst"></div>
+      </div>
+      <div id="stageCap"></div>
+      <div id="sideInfo"></div>
+    </div>
+  </section>
+
+  <section id="ending" class="center" hidden aria-live="polite"></section>
+</main>
+<div id="wl-overlay"><div class="card panel" id="modalEvent"></div></div>
+</div>
+<script src="finance.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,3 +1,35 @@
+# 此生何解 · Life Unwritten
+
+人生没有标准答案，选择会有回响。
+
+关于财富、关系与自我成长的人生模拟游戏。当前入口已同步本地最新版，包含可配置开局、水墨背景、按选项区分的过场动画、住房与伴侣状态、实际加分预览、成长路线结局、存档和分享重播。
+
+## 使用
+
+直接打开 `game/standalone.html` 即可离线游玩，无需安装依赖。React/Vite 入口仍可这样运行：
+
+```sh
+npm ci
+npm run dev
+```
+
+`npm run build` 自动从 `game/` 生成最新页面，再完成类型检查与 Vite 构建，输出仍为 `dist/`。
+
+## 开发与验证
+
+```sh
+npm test             # 原 Vitest 与独立游戏测试
+npm run test:game    # 独立游戏的28项回归测试
+npm run build:game   # 生成单文件并同步 public 入口
+```
+
+规则及兼容性边界见 [game/README.md](game/README.md)，接入方式见 [docs/INTEGRATED-GAME.md](docs/INTEGRATED-GAME.md)。原 React/Vite 模块和历史测试保留，旧入口位于 `src/LegacyApp.tsx`。存档仅保存在各浏览器本地；旧 React 版与独立游戏的分享格式不同。
+
+---
+
+<details>
+<summary>旧 React 版说明（保留历史记录）</summary>
+
 # Wealth × Warmth · 钱与家的复利实验
 
 从 18 岁走到 60 岁，在财富、关系温度与自我成长之间做出选择，体验十一种人生结局。项目是纯前端模拟游戏，不提供投资建议，也没有账户或云端存档。
@@ -55,3 +87,6 @@ npm run verify:ww # 核对 Wealth × Warmth 完整重放、指纹与 300 条平�
 ## 当前状态
 
 Wealth × Warmth 的完整玩法、暖色视觉、分享重播、本地存档、结局图鉴与平行宇宙已接入 React 入口。自动化测试、构建、固定种子验证与桌面/375px 浏览器结构走查已通过；Safari 和真实移动设备仍未完成验收。
+
+
+</details>

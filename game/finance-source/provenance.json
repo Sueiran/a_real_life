@@ -1,0 +1,16 @@
+{
+  "source": "A-Real-Life original TypeScript financial engine",
+  "copied_on": "2026-11-30",
+  "sha256": {
+    "finance-source/events/matcher.ts": "bca0bac89b654c9c2ddf0e727df8ed2972b4e43b1bdf4edf0fdcd16a18d7f6e3",
+    "finance-source/index.ts": "9aa92a93c64227a3a19a7a8a289ed9fbb7407bab8f62bc7d7082128cb0d70845",
+    "finance-source/simulation/config.ts": "db24494feff672a916c5e042921e1e4b473fcb406260a3b8c2abb3adc28af7d1",
+    "finance-source/simulation/endings.ts": "4d2b7aa7de2c91e74d02d12e0bd2d713d1eedb380d0e91ac10c32a7a274ca8db",
+    "finance-source/simulation/engine.ts": "ceda76f1ec255f1ad1431a10c7b2e13adfd7b85af55abacbd9da495dff6abce7",
+    "finance-source/simulation/goals.ts": "bb3fbc5e1a7e2c55582ae25b20fcea99a02eec99f70af6200365a8278bb89a20",
+    "finance-source/simulation/money.ts": "5bca00feeca0d647b5509e7bf1cf40d9336ec8f0b6f2050b9633d958ced28949",
+    "finance-source/simulation/montecarlo.ts": "cb0505169030fc69e78f9161b975edf5ab4facfaab3d770eeb96803654521ea4",
+    "finance-source/simulation/rng.ts": "4874729b393c83f12cf2acb99c5c46f63f938379908c8503823736776432cc9e",
+    "finance-source/simulation/types.ts": "3685a6ee4792884a1a027bfa832d8a71baf2a355a3fc3ca00a136bff80a4ba91"
+  }
+}

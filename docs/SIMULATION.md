@@ -1,3 +1,5 @@
+> 当前入口已同步为「此生何解」整合版，见 [INTEGRATED-GAME.md](INTEGRATED-GAME.md) 与 [game/README.md](../game/README.md)。下文保留旧 React 版规格与历史记录。
+
 # 财富模拟系统设计（SIMULATION）
 
 版本：v2.0 当前数学依据 ｜ 日期：2026-11-30 ｜ 本文档是 Wealth × Warmth 引擎实现的唯一数学依据

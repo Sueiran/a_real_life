@@ -7,10 +7,14 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "vitest run",
+    "test": "vitest run && npm run test:game",
     "verify": "tsx scripts/verify-simulation.ts",
     "verify:mc": "tsx scripts/verify-montecarlo.ts",
-    "verify:ww": "tsx scripts/verify-wealth-warmth.ts"
+    "verify:ww": "tsx scripts/verify-wealth-warmth.ts",
+    "predev": "node scripts/sync-integrated-game.cjs",
+    "prebuild": "node scripts/sync-integrated-game.cjs",
+    "test:game": "node --test game/tests/*.test.cjs",
+    "build:game": "node scripts/sync-integrated-game.cjs"
   },
   "dependencies": {
     "echarts": "^6.1.0",

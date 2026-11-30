@@ -1,3 +1,5 @@
+> 当前入口已同步为「此生何解」整合版，见 [INTEGRATED-GAME.md](INTEGRATED-GAME.md) 与 [game/README.md](../game/README.md)。下文保留旧 React 版规格与历史记录。
+
 # 技术架构文档（ARCHITECTURE）
 
 版本：v2.0 当前架构 ｜ 日期：2026-11-30 ｜ 配套：PRODUCT.md / SIMULATION.md

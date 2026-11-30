@@ -1,0 +1,10 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.resolve(__dirname, '..');
+const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+const image = fs.readFileSync(path.join(root,'assets/bg-warm.jpg')).toString('base64');
+const css = read('style.css').replace('assets/bg-warm.jpg', 'data:image/jpeg;base64,' + image);
+let html = read('index.html').replace('<link rel="stylesheet" href="style.css">', () => '<style>\n' + css + '\n</style>');
+for (const name of ['finance.js','app.js']) html = html.replace(`<script src="${name}"></script>`, () => '<script>\n' + read(name).replace(/<\/script/gi, '<\\/script') + '\n</script>');
+fs.writeFileSync(path.join(root, 'standalone.html'), html);
+console.log('standalone.html 已同步生成');
